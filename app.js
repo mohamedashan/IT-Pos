@@ -35,6 +35,12 @@ function showPage(page) {
     document.getElementById("pageTitle").innerText = page.toUpperCase();
 
     displayProducts();
+    displayCustomers();
+    displayOrders();
+    displayPOS();
+    updateDashboard();
+    updateCustomerSelect();
+
 }
 
 // Display Products
@@ -128,4 +134,451 @@ document.getElementById("productForm").addEventListener("submit", function (even
 
     alert("Product added successfully!");
 });
+
+// Edit Product
+
+function editProduct(id) {
+
+    for (let i = 0; i < products.length; i++) {
+
+        if (products[i].id == id) {
+
+            let name = prompt("Enter new name:", products[i].name);
+            let price = Number(prompt("Enter new price:", products[i].price));
+
+            if (name == null) return;
+
+            if (name.trim() == "" || price <= 0 || !Number.isFinite(price)) {
+                alert("Invalid details.");
+                return;
+            }
+
+            products[i].name = name;
+            products[i].price = price;
+
+            displayProducts();
+            displayPOS();
+
+            return;
+        }
+    }
+}
+
+
+// Delete Product
+
+function deleteProduct(id) {
+
+    if (confirm("Delete this product?")) {
+
+        for (let i = 0; i < products.length; i++) {
+
+            if (products[i].id == id) {
+                products.splice(i, 1);
+                break;
+            }
+        }
+
+        displayProducts();
+        displayPOS();
+        updateDashboard();
+    }
+}
+
+
+// Display Customers
+
+function displayCustomers() {
+
+    let table = document.getElementById("customerTable");
+
+    table.innerHTML = "";
+
+    for (let i = 0; i < customers.length; i++) {
+
+        table.innerHTML += `
+            <tr>
+                <td>${customers[i].id}</td>
+                <td>${customers[i].name}</td>
+                <td>${customers[i].phone}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm"
+                    onclick="editCustomer(${customers[i].id})">Edit</button>
+
+                    <button class="btn btn-danger btn-sm"
+                    onclick="deleteCustomer(${customers[i].id})">Delete</button>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// Add Customer
+
+function addCustomer() {
+
+    let name = prompt("Enter customer name:");
+    let phone = prompt("Enter phone number:");
+
+    if (name == null || phone == null) return;
+
+    if (name.trim() == "" || phone.trim() == "") {
+        alert("Please enter customer details.");
+        return;
+    }
+
+    let id = 1;
+
+    for (let i = 0; i < customers.length; i++) {
+        if (customers[i].id >= id) {
+            id = customers[i].id + 1;
+        }
+    }
+
+    customers.push({
+        id: id,
+        name: name,
+        phone: phone
+    });
+
+    displayCustomers();
+    updateCustomerSelect();
+}
+
+
+// Edit Customer
+
+function editCustomer(id) {
+
+    for (let i = 0; i < customers.length; i++) {
+
+        if (customers[i].id == id) {
+
+            let name = prompt("Enter new name:", customers[i].name);
+            let phone = prompt("Enter new phone:", customers[i].phone);
+
+            if (name == null || phone == null) return;
+
+            if (name.trim() == "" || phone.trim() == "") {
+                alert("Please enter valid details.");
+                return;
+            }
+
+            customers[i].name = name;
+            customers[i].phone = phone;
+
+            displayCustomers();
+            updateCustomerSelect();
+
+            return;
+        }
+    }
+}
+
+
+// Delete Customer
+
+function deleteCustomer(id) {
+
+    if (confirm("Delete this customer?")) {
+
+        for (let i = 0; i < customers.length; i++) {
+
+            if (customers[i].id == id) {
+                customers.splice(i, 1);
+                break;
+            }
+        }
+
+        displayCustomers();
+        updateCustomerSelect();
+    }
+}
+
+
+// Customer Dropdown
+
+function updateCustomerSelect() {
+
+    let select = document.getElementById("customerSelect");
+
+    select.innerHTML = '<option value="">Walk-in Customer</option>';
+
+    for (let i = 0; i < customers.length; i++) {
+
+        select.innerHTML += `
+            <option value="${customers[i].id}">
+                ${customers[i].name}
+            </option>
+        `;
+    }
+}
+
+
+// Display POS Products
+
+function displayPOS() {
+
+    let area = document.getElementById("posProducts");
+
+    area.innerHTML = "";
+
+    for (let i = 0; i < products.length; i++) {
+
+        area.innerHTML += `
+            <div class="col-md-4">
+                <div class="product-card">
+
+                    <h5>${products[i].name}</h5>
+
+                    <p>Rs. ${products[i].price}</p>
+
+                    <button class="btn btn-warning btn-sm"
+                    onclick="addToCart(${products[i].id})">
+                    Add
+                    </button>
+
+                </div>
+            </div>
+        `;
+    }
+}
+
+
+// Add to Cart
+
+function addToCart(id) {
+
+    for (let i = 0; i < products.length; i++) {
+
+        if (products[i].id == id) {
+
+            let found = false;
+
+            for (let j = 0; j < cart.length; j++) {
+
+                if (cart[j].id == id) {
+                    cart[j].quantity++;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (found == false) {
+
+                cart.push({
+                    id: id,
+                    name: products[i].name,
+                    price: products[i].price,
+                    quantity: 1
+                });
+            }
+
+            displayCart();
+            break;
+        }
+    }
+}
+
+
+// Display Cart
+
+function displayCart() {
+
+    let area = document.getElementById("cart");
+
+    area.innerHTML = "";
+
+    let total = 0;
+
+    for (let i = 0; i < cart.length; i++) {
+
+        let subtotal = cart[i].price * cart[i].quantity;
+
+        total += subtotal;
+
+        area.innerHTML += `
+            <p>
+                ${cart[i].name} x ${cart[i].quantity}
+                = Rs. ${subtotal}
+
+                <button class="btn btn-danger btn-sm"
+                onclick="removeCart(${cart[i].id})">X</button>
+            </p>
+        `;
+    }
+
+    document.getElementById("total").innerText = total;
+}
+
+
+// Remove Cart Item
+
+function removeCart(id) {
+
+    for (let i = 0; i < cart.length; i++) {
+
+        if (cart[i].id == id) {
+            cart.splice(i, 1);
+            break;
+        }
+    }
+
+    displayCart();
+}
+
+
+// Clear Cart
+
+function clearCart() {
+
+    cart = [];
+
+    displayCart();
+}
+
+
+// Place Order
+
+function placeOrder() {
+
+    if (cart.length == 0) {
+        alert("Cart is empty!");
+        return;
+    }
+
+    let total = 0;
+
+    for (let i = 0; i < cart.length; i++) {
+        total += cart[i].price * cart[i].quantity;
+    }
+
+    let customerName = "Walk-in Customer";
+
+    let customerId = document.getElementById("customerSelect").value;
+
+    for (let i = 0; i < customers.length; i++) {
+
+        if (customers[i].id == customerId) {
+            customerName = customers[i].name;
+        }
+    }
+
+    let id = 1;
+
+    for (let i = 0; i < orders.length; i++) {
+        if (orders[i].id >= id) {
+            id = orders[i].id + 1;
+        }
+    }
+
+    orders.push({
+        id: id,
+        customer: customerName,
+        total: total,
+        items: cart.map(function (item) {
+            return { ...item };
+        })
+    });
+
+    alert("Order placed successfully!");
+
+    cart = [];
+
+    displayCart();
+    displayOrders();
+    updateDashboard();
+}
+
+
+// Display Orders
+
+function displayOrders() {
+
+    let table = document.getElementById("orderTable");
+
+    table.innerHTML = "";
+
+    for (let i = 0; i < orders.length; i++) {
+
+        table.innerHTML += `
+            <tr>
+                <td>${orders[i].id}</td>
+                <td>${orders[i].customer}</td>
+                <td>Rs. ${orders[i].total}</td>
+                <td>
+                    <button class="btn btn-info btn-sm"
+                    onclick="viewOrder(${orders[i].id})">View</button>
+
+                    <button class="btn btn-danger btn-sm"
+                    onclick="deleteOrder(${orders[i].id})">Delete</button>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// View Order
+
+function viewOrder(id) {
+
+    for (let i = 0; i < orders.length; i++) {
+
+        if (orders[i].id == id) {
+
+            alert(
+                "Order ID: " + orders[i].id +
+                "\nCustomer: " + orders[i].customer +
+                "\nTotal: Rs. " + orders[i].total
+            );
+
+            break;
+        }
+    }
+}
+
+
+// Delete Order
+
+function deleteOrder(id) {
+
+    if (confirm("Delete this order?")) {
+
+        for (let i = 0; i < orders.length; i++) {
+
+            if (orders[i].id == id) {
+                orders.splice(i, 1);
+                break;
+            }
+        }
+
+        displayOrders();
+        updateDashboard();
+    }
+}
+
+
+// Dashboard
+
+function updateDashboard() {
+
+    let sales = 0;
+
+    for (let i = 0; i < orders.length; i++) {
+        sales += orders[i].total;
+    }
+
+    document.getElementById("sales").innerText = "Rs. " + sales;
+
+    document.getElementById("orderCount").innerText = orders.length;
+
+    document.getElementById("productCount").innerText = products.length;
+}
+
+
+// Start
+
+showPage("dashboard");
 
