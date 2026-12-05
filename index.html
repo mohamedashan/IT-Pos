@@ -170,7 +170,7 @@
 
                     <!-- Add Product Button -->
                     <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#addProductModal">
-                            Add Product
+                        Add Product
                     </button>
 
                     <!-- Add Product Popup -->
@@ -285,10 +285,67 @@
         </div>
     </div>
 
+
+    <div class="modal fade" id="billModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">GrillMaster - Customer Bill</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body" id="bill">
+
+                    <h2 class="text-center">GRILLMASTER</h2>
+                    <p class="text-center">Thank you for visiting us!</p>
+
+                    <hr>
+
+                    <p>Bill No: <span id="billNumber"></span></p>
+                    <p>Date: <span id="billDate"></span></p>
+
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billItems"></tbody>
+                    </table>
+
+                    <hr>
+
+                    <h4 class="text-end">
+                        Total: Rs. <span id="billTotal">0</span>
+                    </h4>
+
+                    <p class="text-center">Come Again!</p>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+
+                    <button class="btn btn-warning" onclick="printBill()">
+                        Print Bill
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <script src="app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
         crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
 
 </html>

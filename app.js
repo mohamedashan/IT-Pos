@@ -482,13 +482,27 @@ function placeOrder() {
         })
     });
 
-    alert("Order placed successfully!");
+    Swal.fire({
+        title: "Order Placed Successfully",
+        icon: "success",
+        draggable: true
 
-    cart = [];
+        }).then((result) => {
 
-    displayCart();
-    displayOrders();
-    updateDashboard();
+    if (result.isConfirmed) {
+
+        
+        generateBill();
+
+        cart = [];
+
+        displayCart();
+        displayOrders();
+        updateDashboard();
+    }
+
+    });
+    
 }
 
 
@@ -575,6 +589,95 @@ function updateDashboard() {
     document.getElementById("orderCount").innerText = orders.length;
 
     document.getElementById("productCount").innerText = products.length;
+}
+
+
+
+function generateBill() {
+
+    let billItems = document.getElementById("billItems");
+
+    billItems.innerHTML = "";
+
+    let total = 0;
+
+    for (let i = 0; i < cart.length; i++) {
+
+        let name = cart[i].name;
+        let price = Number(cart[i].price);
+        let quantity = Number(cart[i].quantity);
+
+        let itemTotal = price * quantity;
+
+        total = total + itemTotal;
+
+        billItems.innerHTML += `
+            <tr>
+                <td>${name}</td>
+                <td>${quantity}</td>
+                <td>Rs. ${price}</td>
+                <td>Rs. ${itemTotal}</td>
+            </tr>
+        `;
+    }
+
+    document.getElementById("billTotal").innerText = total;
+
+    document.getElementById("billNumber").innerText = Date.now();
+
+    document.getElementById("billDate").innerText =
+        new Date().toLocaleString();
+
+    let billPopup = new bootstrap.Modal(
+        document.getElementById("billModal")
+    );
+
+    billPopup.show();
+}
+
+
+
+function printBill() {
+
+    let billContent = document.getElementById("bill").innerHTML;
+
+    let printWindow = window.open("", "", "width=600,height=600");
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>GrillMaster Bill</title>
+            <style>
+                body {
+                    font-family: Arial;
+                    padding: 20px;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                th, td {
+                    border-bottom: 1px solid #ddd;
+                    padding: 8px;
+                    text-align: left;
+                }
+
+                h2, p {
+                    text-align: center;
+                }
+            </style>
+        </head>
+        <body>
+            ${billContent}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.print();
+    printWindow.close();
 }
 
 
