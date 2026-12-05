@@ -30,3 +30,36 @@ body {
     background-color: orange;
 }
 
+.card {
+    border: none;
+    border-left: 5px solid orange;
+    margin-bottom: 15px;
+}
+
+.page {
+    margin-top: 20px;
+}
+
+.product-card {
+    background-color: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.product-card h5 {
+    font-size: 18px;
+}
+
+.product-card p {
+    color: #e8751e;
+    font-weight: bold;
+}
+
+table {
+    background-color: white;
+}
+
+
+
