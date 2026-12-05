@@ -20,6 +20,24 @@ let orders = [];
 
 let cart = [];
 
+// Alert Helpers
+
+function askConfirm(text, yesText) {
+    return Swal.fire({
+        title: "Are you sure?",
+        text: text,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#6c757d",
+        confirmButtonText: yesText
+    });
+}
+
+function showSuccess(title, text) {
+    Swal.fire({ title: title, text: text, icon: "success", timer: 1500, showConfirmButton: false });
+}
+
 // Navigation
 
 function showPage(page) {
@@ -82,7 +100,7 @@ function addProduct() {
     if (name == null || category == null) return;
 
     if (name.trim() == "" || category.trim() == "" || price <= 0 || !Number.isFinite(price)) {
-        alert("Please enter valid details.");
+        Swal.fire({ title: "Invalid details", text: "Please enter valid details.", icon: "warning" });
         return;
     }
 
@@ -113,8 +131,16 @@ document.getElementById("productForm").addEventListener("submit", function (even
     let category = document.getElementById("productCategory").value;
     let price = Number(document.getElementById("productPrice").value);
 
+    let id = 1;
+
+    for (let i = 0; i < products.length; i++) {
+        if (products[i].id >= id) {
+            id = products[i].id + 1;
+        }
+    }
+
     let product = {
-        id: products.length + 1,
+        id: id,
         name: name,
         category: category,
         price: price,
@@ -147,21 +173,38 @@ function editProduct(id) {
 
         if (products[i].id == id) {
 
-            let name = prompt("Enter new name:", products[i].name);
-            let price = Number(prompt("Enter new price:", products[i].price));
+            Swal.fire({
+                title: "Edit Product",
+                html: `
+                    <input id="editName" class="swal2-input" placeholder="Product name">
+                    <input id="editPrice" type="number" min="1" class="swal2-input" placeholder="Price (Rs.)">
+                `,
+                didOpen: () => {
+                    document.getElementById("editName").value = products[i].name;
+                    document.getElementById("editPrice").value = products[i].price;
+                },
+                showCancelButton: true,
+                confirmButtonText: "Save",
+                preConfirm: () => {
+                    let name = document.getElementById("editName").value.trim();
+                    let price = Number(document.getElementById("editPrice").value);
 
-            if (name == null) return;
+                    if (name == "" || price <= 0 || !Number.isFinite(price)) {
+                        Swal.showValidationMessage("Please enter valid details.");
+                        return false;
+                    }
+                    return { name: name, price: price };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    products[i].name = result.value.name;
+                    products[i].price = result.value.price;
 
-            if (name.trim() == "" || price <= 0 || !Number.isFinite(price)) {
-                alert("Invalid details.");
-                return;
-            }
-
-            products[i].name = name;
-            products[i].price = price;
-
-            displayProducts();
-            displayPOS();
+                    displayProducts();
+                    displayPOS();
+                    showSuccess("Updated!", "Product has been updated.");
+                }
+            });
 
             return;
         }
@@ -251,7 +294,7 @@ function addCustomer() {
     if (name == null || phone == null) return;
 
     if (name.trim() == "" || phone.trim() == "") {
-        alert("Please enter customer details.");
+        Swal.fire({ title: "Invalid details", text: "Please enter customer details.", icon: "warning" });
         return;
     }
 
@@ -282,21 +325,38 @@ function editCustomer(id) {
 
         if (customers[i].id == id) {
 
-            let name = prompt("Enter new name:", customers[i].name);
-            let phone = prompt("Enter new phone:", customers[i].phone);
+            Swal.fire({
+                title: "Edit Customer",
+                html: `
+                    <input id="editCusName" class="swal2-input" placeholder="Customer name">
+                    <input id="editCusPhone" class="swal2-input" placeholder="Phone number">
+                `,
+                didOpen: () => {
+                    document.getElementById("editCusName").value = customers[i].name;
+                    document.getElementById("editCusPhone").value = customers[i].phone;
+                },
+                showCancelButton: true,
+                confirmButtonText: "Save",
+                preConfirm: () => {
+                    let name = document.getElementById("editCusName").value.trim();
+                    let phone = document.getElementById("editCusPhone").value.trim();
 
-            if (name == null || phone == null) return;
+                    if (name == "" || phone == "") {
+                        Swal.showValidationMessage("Please enter valid details.");
+                        return false;
+                    }
+                    return { name: name, phone: phone };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    customers[i].name = result.value.name;
+                    customers[i].phone = result.value.phone;
 
-            if (name.trim() == "" || phone.trim() == "") {
-                alert("Please enter valid details.");
-                return;
-            }
-
-            customers[i].name = name;
-            customers[i].phone = phone;
-
-            displayCustomers();
-            updateCustomerSelect();
+                    displayCustomers();
+                    updateCustomerSelect();
+                    showSuccess("Updated!", "Customer has been updated.");
+                }
+            });
 
             return;
         }
@@ -308,19 +368,23 @@ function editCustomer(id) {
 
 function deleteCustomer(id) {
 
-    if (confirm("Delete this customer?")) {
+    askConfirm("Do you want to delete this customer?", "Yes, delete it!").then((result) => {
 
-        for (let i = 0; i < customers.length; i++) {
+        if (result.isConfirmed) {
 
-            if (customers[i].id == id) {
-                customers.splice(i, 1);
-                break;
+            for (let i = 0; i < customers.length; i++) {
+
+                if (customers[i].id == id) {
+                    customers.splice(i, 1);
+                    break;
+                }
             }
-        }
 
-        displayCustomers();
-        updateCustomerSelect();
-    }
+            displayCustomers();
+            updateCustomerSelect();
+            showSuccess("Deleted!", "Customer has been deleted.");
+        }
+    });
 }
 
 
@@ -427,8 +491,8 @@ function displayCart() {
 
         area.innerHTML += `
             <p>
-                ${cart[i].name} x ${cart[i].quantity}
-                = Rs. ${subtotal}
+                <span>${cart[i].name} x ${cart[i].quantity}
+                = Rs. ${subtotal}</span>
 
                 <button class="btn btn-danger btn-sm"
                 onclick="removeCart(${cart[i].id})">X</button>
@@ -460,9 +524,15 @@ function removeCart(id) {
 
 function clearCart() {
 
-    cart = [];
+    if (cart.length == 0) return;
 
-    displayCart();
+    askConfirm("Remove all items from the cart?", "Yes, clear it!").then((result) => {
+
+        if (result.isConfirmed) {
+            cart = [];
+            displayCart();
+        }
+    });
 }
 
 
@@ -517,20 +587,15 @@ function placeOrder() {
         title: "Order Placed Successfully",
         icon: "success",
         draggable: true
+    }).then(() => {
 
-    }).then((result) => {
+        generateBill();
 
-        if (result.isConfirmed) {
+        cart = [];
 
-
-            generateBill();
-
-            cart = [];
-
-            displayCart();
-            displayOrders();
-            updateDashboard();
-        }
+        displayCart();
+        displayOrders();
+        updateDashboard();
 
     });
 
@@ -573,11 +638,33 @@ function viewOrder(id) {
 
         if (orders[i].id == id) {
 
-            alert(
-                "Order ID: " + orders[i].id +
-                "\nCustomer: " + orders[i].customer +
-                "\nTotal: Rs. " + orders[i].total
-            );
+            let rows = "";
+
+            for (let j = 0; j < orders[i].items.length; j++) {
+
+                let item = orders[i].items[j];
+
+                rows += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>Rs. ${item.price * item.quantity}</td>
+                    </tr>
+                `;
+            }
+
+            Swal.fire({
+                title: "Order #" + orders[i].id,
+                html: `
+                    <p class="mb-2"><b>Customer:</b> ${orders[i].customer}</p>
+                    <table class="table table-sm text-start">
+                        <thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                    <h5>Total: Rs. ${orders[i].total}</h5>
+                `,
+                confirmButtonText: "Close"
+            });
 
             break;
         }
@@ -589,19 +676,23 @@ function viewOrder(id) {
 
 function deleteOrder(id) {
 
-    if (confirm("Delete this order?")) {
+    askConfirm("Do you want to delete this order?", "Yes, delete it!").then((result) => {
 
-        for (let i = 0; i < orders.length; i++) {
+        if (result.isConfirmed) {
 
-            if (orders[i].id == id) {
-                orders.splice(i, 1);
-                break;
+            for (let i = 0; i < orders.length; i++) {
+
+                if (orders[i].id == id) {
+                    orders.splice(i, 1);
+                    break;
+                }
             }
-        }
 
-        displayOrders();
-        updateDashboard();
-    }
+            displayOrders();
+            updateDashboard();
+            showSuccess("Deleted!", "Order has been deleted.");
+        }
+    });
 }
 
 
@@ -711,8 +802,46 @@ function printBill() {
     printWindow.close();
 }
 
+document.getElementById("customerForm").addEventListener("submit", function (e) {
+
+    e.preventDefault();
+
+    let name = document.getElementById("customerName").value;
+    let phone = document.getElementById("customerPhone").value;
+    let email = document.getElementById("customerEmail").value;
+
+    let id = 1;
+
+    for (let i = 0; i < customers.length; i++) {
+        if (customers[i].id >= id) {
+            id = customers[i].id + 1;
+        }
+    }
+
+    customers.push({
+        id: id,
+        name: name,
+        phone: phone,
+        email: email
+    });
+
+    displayCustomers();
+    updateCustomerSelect();
+
+    Swal.fire({
+        title: "Success!",
+        text: "Customer added successfully!",
+        icon: "success"
+    });
+
+    document.getElementById("customerForm").reset();
+
+    let modal = bootstrap.Modal.getInstance(document.getElementById("customerModal"));
+    modal.hide();
+
+});
+
 
 // Start
 
 showPage("dashboard");
-
