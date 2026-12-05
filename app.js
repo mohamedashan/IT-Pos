@@ -19,3 +19,21 @@ let orders = [];
 // Cart Array
 
 let cart = [];
+
+// Navigation
+
+function showPage(page) {
+
+    let pages = document.getElementsByClassName("page");
+
+    for (let i = 0; i < pages.length; i++) {
+        pages[i].classList.add("d-none");
+    }
+
+    document.getElementById(page).classList.remove("d-none");
+
+    document.getElementById("pageTitle").innerText = page.toUpperCase();
+
+    
+}
+
