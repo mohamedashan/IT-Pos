@@ -34,6 +34,34 @@ function showPage(page) {
 
     document.getElementById("pageTitle").innerText = page.toUpperCase();
 
-    
+    displayProducts();
+}
+
+// Display Products
+
+function displayProducts() {
+
+    let table = document.getElementById("productTable");
+
+    table.innerHTML = "";
+
+    for (let i = 0; i < products.length; i++) {
+
+        table.innerHTML += `
+            <tr>
+                <td>${products[i].id}</td>
+                <td>${products[i].name}</td>
+                <td>${products[i].category}</td>
+                <td>${products[i].price}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm"
+                    onclick="editProduct(${products[i].id})">Edit</button>
+
+                    <button class="btn btn-danger btn-sm"
+                    onclick="deleteProduct(${products[i].id})">Delete</button>
+                </td>
+            </tr>
+        `;
+    }
 }
 
