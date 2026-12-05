@@ -132,7 +132,11 @@ document.getElementById("productForm").addEventListener("submit", function (even
 
     modal.hide();
 
-    alert("Product added successfully!");
+    Swal.fire({
+        title: "Product added successfully!",
+        icon: "success",
+        draggable: true
+    });
 });
 
 // Edit Product
@@ -169,20 +173,43 @@ function editProduct(id) {
 
 function deleteProduct(id) {
 
-    if (confirm("Delete this product?")) {
+    const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+            confirmButton: "btn btn-success",
+            cancelButton: "btn btn-danger"
+        },
+        buttonsStyling: false
+    });
 
-        for (let i = 0; i < products.length; i++) {
+    Swal.fire({
+        title: "Are you sure?",
+        text: "Do you want to delete this product..!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, delete it!"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            for (let i = 0; i < products.length; i++) {
 
-            if (products[i].id == id) {
-                products.splice(i, 1);
-                break;
+                if (products[i].id == id) {
+                    products.splice(i, 1);
+                    break;
+                }
             }
-        }
 
-        displayProducts();
-        displayPOS();
-        updateDashboard();
-    }
+            displayProducts();
+            displayPOS();
+            updateDashboard();
+
+            Swal.fire({
+                title: "Deleted!",
+                text: "Product has been deleted.",
+                icon: "success"
+            });
+        }
+    });
 }
 
 
@@ -444,7 +471,11 @@ function clearCart() {
 function placeOrder() {
 
     if (cart.length == 0) {
-        alert("Cart is empty!");
+        Swal.fire({
+            title: "Cart Is Empty!",
+            text: "Add Products To The Cart..",
+            icon: "warning"
+        });
         return;
     }
 
@@ -487,22 +518,22 @@ function placeOrder() {
         icon: "success",
         draggable: true
 
-        }).then((result) => {
+    }).then((result) => {
 
-    if (result.isConfirmed) {
+        if (result.isConfirmed) {
 
-        
-        generateBill();
 
-        cart = [];
+            generateBill();
 
-        displayCart();
-        displayOrders();
-        updateDashboard();
-    }
+            cart = [];
+
+            displayCart();
+            displayOrders();
+            updateDashboard();
+        }
 
     });
-    
+
 }
 
 
